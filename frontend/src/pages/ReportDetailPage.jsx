@@ -37,7 +37,14 @@ export default function ReportDetailPage() {
   if (error || !report) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-sm text-rose-200">
+        <Link
+          to="/browse"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-700"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Browse</span>
+        </Link>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
           {error || 'Report not found.'}
         </div>
       </div>
@@ -47,23 +54,23 @@ export default function ReportDetailPage() {
   const imageSrc = resolveImageUrl(report.imageUrls?.[0]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Link
         to="/browse"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-[#22D3EE]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-700"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Back to Browse</span>
       </Link>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-800 bg-[#1F2937]/85 shadow-xl">
-        <div className="h-64 bg-[#111827]">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-64 bg-slate-100">
           {imageSrc ? (
             <img src={imageSrc} alt={report.title} className="h-full w-full object-contain" />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-500">
-              <Package className="h-12 w-12 text-slate-600" />
-              <span className="text-xs">No photograph uploaded</span>
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
+              <Package className="h-12 w-12 text-slate-300" />
+              <span className="text-xs font-medium text-slate-500">No photograph uploaded</span>
             </div>
           )}
         </div>
@@ -73,54 +80,54 @@ export default function ReportDetailPage() {
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${
                 report.type === 'lost'
-                  ? 'bg-rose-500/90 text-white'
-                  : 'bg-[#10B981]/90 text-slate-950'
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-emerald-600 text-white'
               }`}
             >
               {report.type}
             </span>
-            <span className="rounded-full border border-slate-700 bg-[#111827] px-3 py-1 text-xs text-slate-300">
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
               {report.category}
             </span>
-            <span className="rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-3 py-1 text-xs capitalize text-[#22D3EE]">
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
               {report.status.replace('_', ' ')}
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold text-[#F8FAFC] sm:text-3xl">{report.title}</h1>
+          <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">{report.title}</h1>
 
-          <div className="mt-4 flex flex-wrap gap-5 text-sm text-slate-300">
+          <div className="mt-4 flex flex-wrap gap-5 text-sm text-slate-600">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-[#22D3EE]" />
+              <MapPin className="h-4 w-4 text-teal-700" />
               {report.venueName} ({report.locationType})
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-4 w-4 text-[#7557F6]" />
+              <Calendar className="h-4 w-4 text-blue-700" />
               {new Date(report.occurredAt).toLocaleString()}
             </span>
           </div>
 
-          <div className="mt-6 border-t border-slate-800 pt-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+          <div className="mt-6 border-t border-slate-100 pt-5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Public Description
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-200">{report.publicDescription}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{report.publicDescription}</p>
           </div>
 
           {report.imageAttributes && Object.keys(report.imageAttributes).length > 0 && (
-            <div className="mt-6 rounded-xl border border-slate-800 bg-[#111827]/70 p-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-700">
                 <Cpu className="h-3.5 w-3.5" />
                 Detected Item Features
               </span>
-              <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-300">
+              <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-700">
                 {(report.imageAttributes.colours || []).map((c) => (
-                  <span key={c} className="rounded-md border border-slate-700 bg-[#1F2937] px-2.5 py-1 capitalize">
+                  <span key={c} className="rounded-md border border-slate-200 bg-white px-2.5 py-1 capitalize">
                     {c}
                   </span>
                 ))}
                 {(report.imageAttributes.visibleAttributes || []).map((attr) => (
-                  <span key={attr} className="rounded-md border border-slate-700 bg-[#1F2937] px-2.5 py-1 capitalize">
+                  <span key={attr} className="rounded-md border border-slate-200 bg-white px-2.5 py-1 capitalize">
                     {attr}
                   </span>
                 ))}
@@ -129,18 +136,18 @@ export default function ReportDetailPage() {
           )}
 
           {'privateDetails' in report && report.privateDetails ? (
-            <div className="mt-6 rounded-xl border border-[#7557F6]/40 bg-[#111827] p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#22D3EE]">
-                <Lock className="h-4 w-4" />
+            <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-blue-900">
+                <Lock className="h-4 w-4 text-blue-700" />
                 <span>Private Verification Details (Authorised View Only)</span>
               </div>
-              <p className="mt-2 text-sm text-slate-200">{report.privateDetails}</p>
+              <p className="mt-2 text-sm text-slate-700">{report.privateDetails}</p>
             </div>
           ) : (
             report.hasPrivateVerificationDetails && (
-              <div className="mt-6 rounded-xl border border-slate-800 bg-[#111827]/70 p-4 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-300">
-                  <Lock className="h-3.5 w-3.5 text-[#22D3EE]" />
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                  <Lock className="h-3.5 w-3.5 text-teal-700" />
                   Private verification details are stored securely and hidden from public view.
                 </span>
               </div>

@@ -41,13 +41,15 @@ export default function BrowseItemsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mb-6">
-        <p className="font-wordmark text-xs uppercase tracking-widest text-[#22D3EE]">
+        <p className="font-wordmark text-xs font-semibold uppercase tracking-widest text-teal-700">
           Public-Safe Directory
         </p>
-        <h1 className="mt-1 text-3xl font-bold text-[#F8FAFC]">Browse Lost &amp; Found Items</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+          Browse Lost &amp; Found Items
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-600">
           Private verification details and exact coordinates are never exposed in public listings.
         </p>
       </div>
@@ -61,14 +63,14 @@ export default function BrowseItemsPage() {
       {loading ? (
         <Loader label="Fetching public reports…" />
       ) : error ? (
-        <div className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-sm text-rose-200">
+        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
           {error}
         </div>
       ) : reports.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-[#1F2937]/60 p-12 text-center">
-          <PackageSearch className="mx-auto h-10 w-10 text-slate-500" />
-          <h2 className="mt-3 text-lg font-semibold text-[#F8FAFC]">No matching reports</h2>
-          <p className="mt-1 text-sm text-slate-400">
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-2xs">
+          <PackageSearch className="mx-auto h-10 w-10 text-slate-400" />
+          <h2 className="mt-3 text-lg font-semibold text-slate-900">No matching reports</h2>
+          <p className="mt-1 text-sm text-slate-500">
             Try clearing your search filters or submit a new report.
           </p>
         </div>

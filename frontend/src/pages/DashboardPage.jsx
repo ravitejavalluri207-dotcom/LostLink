@@ -53,34 +53,34 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="font-wordmark text-xs uppercase tracking-widest text-[#22D3EE]">
+          <p className="font-wordmark text-xs font-semibold uppercase tracking-widest text-teal-700">
             Personal Recovery Hub
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-[#F8FAFC]">
+          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
             Recovery Dashboard
           </h1>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/report-lost"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#7557F6] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#6446e5]"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-blue-800"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Report Lost</span>
           </Link>
           <Link
             to="/report-found"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#22D3EE]/40 bg-[#1F2937] px-4 py-2.5 text-sm font-semibold text-[#22D3EE] hover:border-[#22D3EE]"
+            className="inline-flex items-center gap-2 rounded-xl border border-teal-600/30 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-100"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Report Found</span>
           </Link>
           <Link
             to="/browse"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-[#1F2937] px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <Search className="h-4 w-4" />
             <span>Browse All</span>
@@ -91,7 +91,7 @@ export default function DashboardPage() {
       {loading ? (
         <Loader label="Loading dashboard…" />
       ) : error ? (
-        <div className="mt-8 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-sm text-rose-200">
+        <div className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
           {error}
         </div>
       ) : (

@@ -14,7 +14,7 @@ const CATEGORIES = [
 
 export default function ReportFilters({ filters, onChange, onReset }) {
   return (
-    <div className="grid gap-3 rounded-2xl border border-slate-800 bg-[#1F2937]/80 p-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:grid-cols-2 lg:grid-cols-5">
       <div className="relative lg:col-span-2">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
@@ -22,14 +22,14 @@ export default function ReportFilters({ filters, onChange, onReset }) {
           value={filters.search}
           onChange={(e) => onChange('search', e.target.value)}
           placeholder="Search items, venues, descriptions…"
-          className="w-full rounded-xl border border-slate-700 bg-[#111827] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] placeholder-slate-500 focus:border-[#22D3EE] focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
         />
       </div>
 
       <select
         value={filters.type}
         onChange={(e) => onChange('type', e.target.value)}
-        className="rounded-xl border border-slate-700 bg-[#111827] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#22D3EE] focus:outline-none"
+        className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
       >
         <option value="">All Types</option>
         <option value="lost">Lost Reports</option>
@@ -39,7 +39,7 @@ export default function ReportFilters({ filters, onChange, onReset }) {
       <select
         value={filters.category}
         onChange={(e) => onChange('category', e.target.value)}
-        className="rounded-xl border border-slate-700 bg-[#111827] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#22D3EE] focus:outline-none"
+        className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
       >
         <option value="">All Categories</option>
         {CATEGORIES.map((cat) => (
@@ -53,7 +53,7 @@ export default function ReportFilters({ filters, onChange, onReset }) {
         <select
           value={filters.locationType}
           onChange={(e) => onChange('locationType', e.target.value)}
-          className="w-full rounded-xl border border-slate-700 bg-[#111827] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#22D3EE] focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
         >
           <option value="">All Locations</option>
           <option value="campus">Campus</option>
@@ -64,7 +64,7 @@ export default function ReportFilters({ filters, onChange, onReset }) {
           type="button"
           onClick={onReset}
           title="Reset filters"
-          className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#111827] px-3 text-slate-300 transition hover:border-[#22D3EE]/50 hover:text-white"
+          className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
         >
           <RotateCcw className="h-4 w-4" />
         </button>

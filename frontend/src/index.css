@@ -2,25 +2,28 @@
 
 @layer base {
   :root {
-    --ll-navy: #111827;
-    --ll-slate: #1F2937;
-    --ll-violet: #7557F6;
-    --ll-cyan: #22D3EE;
-    --ll-white: #F8FAFC;
-    --ll-green: #10B981;
+    --ll-bg: #F8FAFC;
+    --ll-surface: #FFFFFF;
+    --ll-subtle: #F1F5F9;
+    --ll-ink: #0F172A;
+    --ll-muted: #475569;
+    --ll-primary: #1D4ED8;
+    --ll-primary-dark: #1E3A8A;
+    --ll-teal: #0F766E;
+    --ll-border: #E2E8F0;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--ll-navy);
-    color: var(--ll-white);
+    background-color: var(--ll-bg);
+    color: var(--ll-ink);
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   }
 }
 
 .font-wordmark {
-  font-family: 'Space Grotesk', 'Poppins', sans-serif;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
 }

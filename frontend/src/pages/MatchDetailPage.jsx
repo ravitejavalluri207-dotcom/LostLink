@@ -35,7 +35,7 @@ export default function MatchDetailPage() {
   if (error || !match) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-sm text-rose-200">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
           {error || 'Match not found.'}
         </div>
       </div>
@@ -43,7 +43,7 @@ export default function MatchDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <MatchDetails match={match} />
     </div>
   );

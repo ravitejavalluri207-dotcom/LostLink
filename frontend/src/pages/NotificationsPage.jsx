@@ -37,17 +37,17 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mb-6">
-        <p className="font-wordmark text-xs uppercase tracking-widest text-[#22D3EE]">
+        <p className="font-wordmark text-xs font-semibold uppercase tracking-widest text-blue-700">
           Updates &amp; Alerts
         </p>
-        <h1 className="mt-1 text-3xl font-bold text-[#F8FAFC]">Notifications</h1>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Notifications</h1>
       </div>
       {loading ? (
         <Loader label="Loading notifications…" />
       ) : error ? (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
           {error}
         </div>
       ) : (

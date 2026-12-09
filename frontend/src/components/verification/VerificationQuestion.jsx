@@ -1,12 +1,12 @@
 export default function VerificationQuestion({ question, index, value, onChange, disabled }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#111827]/75 p-4">
-      <label className="block text-sm font-medium text-[#F8FAFC]">
-        <span className="mr-2 font-wordmark text-xs text-[#22D3EE]">Q{index + 1}.</span>
+    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+      <label className="block text-sm font-semibold text-slate-900">
+        <span className="mr-2 font-wordmark text-xs text-blue-700">Q{index + 1}.</span>
         {question.prompt}
       </label>
       {question.hint && (
-        <p className="mt-1 text-xs text-slate-400">{question.hint}</p>
+        <p className="mt-1 text-xs text-slate-500">{question.hint}</p>
       )}
       <textarea
         rows={2}
@@ -15,7 +15,7 @@ export default function VerificationQuestion({ question, index, value, onChange,
         value={value}
         onChange={(e) => onChange(question.questionId, e.target.value)}
         placeholder="Enter your answer…"
-        className="mt-2.5 w-full rounded-xl border border-slate-700 bg-[#1F2937] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder-slate-500 focus:border-[#22D3EE] focus:outline-none disabled:opacity-60"
+        className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:outline-none disabled:opacity-60"
       />
     </div>
   );

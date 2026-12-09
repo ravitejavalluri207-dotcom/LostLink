@@ -36,11 +36,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#111827]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+            className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <Logo size={34} />
           </Link>
@@ -54,8 +54,8 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#7557F6]/20 text-[#F8FAFC] ring-1 ring-[#7557F6]/50'
-                      : 'text-slate-300 hover:bg-[#1F2937] hover:text-[#F8FAFC]'
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`
                 }
               >
@@ -68,7 +68,7 @@ export default function Navbar() {
             <Link
               to="/notifications"
               title="Notifications"
-              className="rounded-lg border border-slate-700 bg-[#1F2937] p-2 text-slate-300 transition hover:border-[#22D3EE]/50 hover:text-white"
+              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
             >
               <Bell className="h-4 w-4" />
             </Link>
@@ -78,14 +78,14 @@ export default function Navbar() {
             <Link
               to="/notifications"
               aria-label="Notifications"
-              className="rounded-lg border border-slate-700 bg-[#1F2937] p-2 text-slate-200"
+              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600"
             >
               <Bell className="h-4 w-4" />
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-[#1F2937] p-2 text-slate-200"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -95,7 +95,7 @@ export default function Navbar() {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-slate-800 bg-[#111827] px-4 py-4 lg:hidden">
+          <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {NAV_ITEMS.map((item) => (
                 <NavLink
@@ -106,8 +106,8 @@ export default function Navbar() {
                   className={({ isActive }) =>
                     `rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#7557F6]/20 text-[#F8FAFC] ring-1 ring-[#7557F6]/50'
-                        : 'text-slate-300 hover:bg-[#1F2937] hover:text-[#F8FAFC]'
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                     }`
                   }
                 >
@@ -121,7 +121,7 @@ export default function Navbar() {
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-800 bg-[#111827]/95 px-1 py-1.5 backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-md lg:hidden"
       >
         {MOBILE_TAB_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -130,7 +130,7 @@ export default function Navbar() {
             end={to === '/'}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[11px] font-medium transition ${
-                isActive ? 'text-[#22D3EE]' : 'text-slate-400 hover:text-slate-200'
+                isActive ? 'text-blue-700' : 'text-slate-500 hover:text-slate-800'
               }`
             }
           >

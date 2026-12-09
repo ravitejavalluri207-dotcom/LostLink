@@ -6,7 +6,7 @@ const DEFAULT_CENTER = [17.4449, 78.3498];
 
 const PIN_ICON = L.divIcon({
   className: 'lostlink-map-pin',
-  html: '<div style="width:18px;height:18px;border-radius:9999px;background:#22D3EE;border:3px solid #7557F6;box-shadow:0 0 12px rgba(34,211,238,0.8);"></div>',
+  html: '<div style="width:18px;height:18px;border-radius:9999px;background:#1D4ED8;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,23,42,0.35);"></div>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
@@ -73,9 +73,9 @@ export default function LocationMap({ lat, lng, onSelect }) {
   }, [lat, lng]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-700 bg-[#111827]">
-      <div ref={containerRef} className="h-52 w-full z-10" />
-      <p className="border-t border-slate-800 px-3 py-1.5 text-[11px] text-slate-400">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div ref={containerRef} className="z-10 h-52 w-full" />
+      <p className="border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-500">
         Click anywhere on the OpenStreetMap preview to set optional coordinates (never exposed in public browse listings).
       </p>
     </div>
