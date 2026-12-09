@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ll-navy: #111827;
+    --ll-slate: #1F2937;
+    --ll-violet: #7557F6;
+    --ll-cyan: #22D3EE;
+    --ll-white: #F8FAFC;
+    --ll-green: #10B981;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--ll-navy);
+    color: var(--ll-white);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Poppins', 'Inter', sans-serif;
+  }
+}
+
+.font-wordmark {
+  font-family: 'Space Grotesk', 'Poppins', sans-serif;
+}

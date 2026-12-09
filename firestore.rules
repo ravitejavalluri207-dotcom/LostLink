@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// LostLink Firestore Security Rules
+// All privileged mutations, private verification details, and match evaluations
+// are mediated by the FastAPI backend using Admin SDK credentials.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Users may read their own profile; role and accountStatus changes are backend-only.
+    match /users/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Reports contain privateDetails and exact coordinates; deny direct client reads/writes
+    // so the FastAPI backend enforces public-safe projections and RBAC.
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // Matches, private verifications, notifications, organisations, and agent_runs
+    // are strictly mediated by backend API authorisation.
+    match /matches/{matchId} {
+      allow read, write: if false;
+    }
+
+    match /verifications/{verificationId} {
+      allow read, write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /organisations/{organisationId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /agent_runs/{runId} {
+      allow read, write: if false;
+    }
+  }
+}
