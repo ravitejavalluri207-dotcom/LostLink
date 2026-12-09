@@ -6,12 +6,13 @@ are configured in backend/.env.
 
 from __future__ import annotations
 
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any
 
 from app.config import settings
-from app.services.demo_store import DemoStore, demo_store
+from app.services.demo_store import DemoStore, build_seed_data, demo_store
 from app.services.firebase_admin_helper import get_firebase_admin_app
 
 
@@ -20,15 +21,59 @@ class FirestoreStore:
 
     def __init__(self) -> None:
         self._db = None
+        self._seeded = False
+        self._lock = threading.RLock()
 
     def _client(self):
-        if self._db is not None:
-            return self._db
-        from firebase_admin import firestore
+        with self._lock:
+            if self._db is None:
+                from firebase_admin import firestore
 
-        get_firebase_admin_app()
-        self._db = firestore.client()
-        return self._db
+                get_firebase_admin_app()
+                self._db = firestore.client()
+            if not self._seeded:
+                self._ensure_seeded_locked()
+            return self._db
+
+    def _ensure_seeded_locked(self) -> None:
+        """Seed default example reports once if Firestore is empty."""
+        self._seeded = True
+        seed_marker = self._db.collection("metadata").document("seed_v1").get()
+        if seed_marker.exists:
+            return
+
+        existing_reports = list(self._db.collection("reports").limit(1).stream())
+        if existing_reports:
+            self._db.collection("metadata").document("seed_v1").set(
+                {"version": 1, "seededAt": datetime.now(timezone.utc).isoformat()}
+            )
+            return
+
+        seed = build_seed_data()
+        batch = self._db.batch()
+
+        for org in seed["organisations"]:
+            ref = self._db.collection("organisations").document(org["organisationId"])
+            batch.set(ref, org)
+
+        for uid, user in seed["users"].items():
+            ref = self._db.collection("users").document(uid)
+            batch.set(ref, user)
+
+        for report in seed["reports"]:
+            ref = self._db.collection("reports").document(report["reportId"])
+            batch.set(ref, report)
+
+        for notif in seed["notifications"]:
+            ref = self._db.collection("notifications").document(notif["notificationId"])
+            batch.set(ref, notif)
+
+        marker_ref = self._db.collection("metadata").document("seed_v1")
+        batch.set(
+            marker_ref,
+            {"version": 1, "seededAt": datetime.now(timezone.utc).isoformat()},
+        )
+        batch.commit()
 
     def get_user(self, uid: str) -> dict[str, Any] | None:
         doc = self._client().collection("users").document(uid).get()

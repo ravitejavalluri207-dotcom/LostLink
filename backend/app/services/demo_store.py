@@ -20,7 +20,7 @@ def _default_db_path() -> Path:
     return Path(__file__).resolve().parents[2] / "data" / "demo_db.json"
 
 
-def _seed_data() -> dict[str, Any]:
+def build_seed_data() -> dict[str, Any]:
     now = datetime.now(timezone.utc)
     return {
         "organisations": [
@@ -205,7 +205,7 @@ class DemoStore:
         path = self.db_path
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            data = _seed_data()
+            data = build_seed_data()
             self._write_db(data)
             return data
         with path.open("r", encoding="utf-8") as fh:
