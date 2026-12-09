@@ -1,4 +1,4 @@
-"""Tests for authentication, report submission, privacy boundaries, and RBAC."""
+"""Tests for open-access report submission, image upload, privacy boundaries, and moderation."""
 
 from datetime import datetime, timezone
 from fastapi.testclient import TestClient
@@ -21,38 +21,10 @@ def isolated_demo_env(tmp_path, monkeypatch):
 client = TestClient(app)
 
 
-def _demo_login(email: str, name: str, role: str = "user") -> tuple[str, dict]:
-    resp = client.post(
-        "/api/auth/demo-login",
-        json={"email": email, "displayName": name, "role": role, "organisationId": "campus-main"},
-    )
-    assert resp.status_code == 200
-    data = resp.json()
-    return data["token"], data["user"]
-
-
-def test_register_login_and_me():
-    reg = client.post(
-        "/api/auth/register",
-        json={
-            "email": "newstudent@northgate.edu",
-            "password": "password123",
-            "displayName": "Priya Patel",
-            "role": "user",
-        },
-    )
-    assert reg.status_code == 201
-    token = reg.json()["token"]
-
-    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+def test_direct_guest_access_without_login():
+    me = client.get("/api/auth/me")
     assert me.status_code == 200
-    assert me.json()["email"] == "newstudent@northgate.edu"
-    assert me.json()["role"] == "user"
-
-
-def test_unauthenticated_cannot_create_report_or_view_admin():
-    resp = client.get("/api/admin/reports")
-    assert resp.status_code == 401
+    assert me.json()["uid"] == "public-guest"
 
     post_resp = client.post(
         "/api/reports/lost",
@@ -64,16 +36,16 @@ def test_unauthenticated_cannot_create_report_or_view_admin():
             "occurredAt": datetime.now(timezone.utc).isoformat(),
         },
     )
-    assert post_resp.status_code == 401
+    assert post_resp.status_code == 201
 
 
 def test_found_report_hides_private_details_in_public_api():
-    finder_token, _ = _demo_login("finder1@northgate.edu", "Sam Finder", "finder")
-    other_token, _ = _demo_login("other@northgate.edu", "Other User", "user")
+    finder_headers = {"X-LostLink-Client": "finder-client-1"}
+    other_headers = {"X-LostLink-Client": "visitor-client-2"}
 
     create_resp = client.post(
         "/api/reports/found",
-        headers={"Authorization": f"Bearer {finder_token}"},
+        headers=finder_headers,
         data={
             "category": "Wallet / Purse",
             "title": "Brown Leather Wallet",
@@ -101,38 +73,20 @@ def test_found_report_hides_private_details_in_public_api():
     assert "coordinates" not in matching[0]
     assert matching[0]["hasPrivateVerificationDetails"] is True
 
-    # Non-owner user inspecting detail must NOT receive privateDetails
-    other_detail = client.get(
-        f"/api/reports/{report_id}",
-        headers={"Authorization": f"Bearer {other_token}"},
-    )
+    # Other visitor inspecting detail must NOT receive privateDetails
+    other_detail = client.get(f"/api/reports/{report_id}", headers=other_headers)
     assert other_detail.status_code == 200
     assert "privateDetails" not in other_detail.json()
 
 
-def test_rbac_admin_review_and_ownership_checks():
-    user_token, _ = _demo_login("student@northgate.edu", "Student A", "user")
-    admin_token, _ = _demo_login("security@northgate.edu", "Campus Security Desk", "org_admin")
-
-    # Regular user cannot access admin queue
-    forbidden = client.get(
-        "/api/admin/reports",
-        headers={"Authorization": f"Bearer {user_token}"},
-    )
-    assert forbidden.status_code == 403
-
-    # Org admin can list and moderate campus reports
-    admin_list = client.get(
-        "/api/admin/reports",
-        headers={"Authorization": f"Bearer {admin_token}"},
-    )
+def test_open_access_moderation_and_status_update():
+    admin_list = client.get("/api/admin/reports")
     assert admin_list.status_code == 200
     assert len(admin_list.json()) >= 1
     target_id = admin_list.json()[0]["reportId"]
 
     mod_resp = client.patch(
         f"/api/admin/reports/{target_id}/moderate",
-        headers={"Authorization": f"Bearer {admin_token}"},
         json={"status": "under_review"},
     )
     assert mod_resp.status_code == 200

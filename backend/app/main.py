@@ -22,8 +22,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+try:
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+except OSError:
+    pass
 
 app.include_router(auth.router)
 app.include_router(reports.router)

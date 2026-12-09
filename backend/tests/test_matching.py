@@ -21,27 +21,12 @@ def isolated_demo_env(tmp_path, monkeypatch):
 client = TestClient(app)
 
 
-def _demo_login(email: str, name: str, role: str = "user") -> str:
-    resp = client.post(
-        "/api/auth/demo-login",
-        json={"email": email, "displayName": name, "role": role, "organisationId": "campus-main"},
-    )
-    assert resp.status_code == 200
-    return resp.json()["token"]
-
-
 def test_seeded_campus_backpack_and_public_bottle_produce_ranked_matches():
-    token = _demo_login("aarav@northgate.edu", "Aarav Sharma", "user")
-
-    run_resp = client.post(
-        "/api/matches/run",
-        headers={"Authorization": f"Bearer {token}"},
-    )
+    run_resp = client.post("/api/matches/run")
     assert run_resp.status_code == 200
     matches = run_resp.json()
     assert len(matches) >= 2
 
-    # Verify ranked order descending and explainable structure
     scores = [m["totalScore"] for m in matches]
     assert scores == sorted(scores, reverse=True)
 
@@ -56,7 +41,6 @@ def test_seeded_campus_backpack_and_public_bottle_produce_ranked_matches():
             "locationRelevance",
             "timeRelevance",
         }
-        # Privacy: privateDetails and exact coordinates must NEVER appear in match response
         assert "privateDetails" not in match["lostReport"]
         assert "privateDetails" not in match["foundReport"]
         assert "coordinates" not in match["lostReport"]
@@ -64,13 +48,13 @@ def test_seeded_campus_backpack_and_public_bottle_produce_ranked_matches():
 
 
 def test_creating_opposite_report_auto_discovers_match_without_duplicates():
-    owner_token = _demo_login("owner2@northgate.edu", "Owner Two", "user")
-    finder_token = _demo_login("finder2@northgate.edu", "Finder Two", "finder")
+    owner_headers = {"X-LostLink-Client": "owner-client-2"}
+    finder_headers = {"X-LostLink-Client": "finder-client-2"}
     now = datetime.now(timezone.utc).isoformat()
 
     lost_resp = client.post(
         "/api/reports/lost",
-        headers={"Authorization": f"Bearer {owner_token}"},
+        headers=owner_headers,
         data={
             "category": "Electronics",
             "title": "Silver Noise Cancelling Headphones",
@@ -87,7 +71,7 @@ def test_creating_opposite_report_auto_discovers_match_without_duplicates():
 
     found_resp = client.post(
         "/api/reports/found",
-        headers={"Authorization": f"Bearer {finder_token}"},
+        headers=finder_headers,
         data={
             "category": "Electronics",
             "title": "Wireless Over-Ear Silver Headphones Found",
@@ -103,12 +87,7 @@ def test_creating_opposite_report_auto_discovers_match_without_duplicates():
     assert found_resp.status_code == 201
     found_id = found_resp.json()["reportId"]
 
-    # Auto-matching should have created the candidate lead
-    list_resp = client.get(
-        "/api/matches",
-        headers={"Authorization": f"Bearer {owner_token}"},
-        params={"reportId": lost_id},
-    )
+    list_resp = client.get("/api/matches", params={"reportId": lost_id})
     assert list_resp.status_code == 200
     results = list_resp.json()
     assert len(results) == 1
@@ -117,38 +96,23 @@ def test_creating_opposite_report_auto_discovers_match_without_duplicates():
     assert results[0]["componentScores"]["locationRelevance"] > 70.0
     assert "privateDetails" not in results[0]["foundReport"]
 
-    # Re-running matching must upsert (not duplicate) the match and notifications
-    notif_before = client.get(
-        "/api/notifications",
-        headers={"Authorization": f"Bearer {owner_token}"},
-    ).json()
-    rerun = client.post(
-        "/api/matches/run",
-        headers={"Authorization": f"Bearer {owner_token}"},
-        json={"reportId": lost_id},
-    )
+    notif_before = client.get("/api/notifications", headers=owner_headers).json()
+    rerun = client.post("/api/matches/run", json={"reportId": lost_id})
     assert rerun.status_code == 200
-    after_list = client.get(
-        "/api/matches",
-        headers={"Authorization": f"Bearer {owner_token}"},
-        params={"reportId": lost_id},
-    ).json()
+    after_list = client.get("/api/matches", params={"reportId": lost_id}).json()
     assert len(after_list) == 1
 
-    notif_after = client.get(
-        "/api/notifications",
-        headers={"Authorization": f"Bearer {owner_token}"},
-    ).json()
+    notif_after = client.get("/api/notifications", headers=owner_headers).json()
     assert len(notif_after) == len(notif_before)
 
 
 def test_unrelated_category_does_not_create_false_match():
-    owner_token = _demo_login("eyewear@northgate.edu", "Eyewear Owner", "user")
+    owner_headers = {"X-LostLink-Client": "eyewear-owner"}
     now = datetime.now(timezone.utc).isoformat()
 
     lost_resp = client.post(
         "/api/reports/lost",
-        headers={"Authorization": f"Bearer {owner_token}"},
+        headers=owner_headers,
         data={
             "category": "Eyewear",
             "title": "Black Frame Reading Glasses",
@@ -161,9 +125,5 @@ def test_unrelated_category_does_not_create_false_match():
     assert lost_resp.status_code == 201
     lost_id = lost_resp.json()["reportId"]
 
-    matches = client.get(
-        "/api/matches",
-        headers={"Authorization": f"Bearer {owner_token}"},
-        params={"reportId": lost_id},
-    ).json()
+    matches = client.get("/api/matches", params={"reportId": lost_id}).json()
     assert matches == []

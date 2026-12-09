@@ -49,14 +49,7 @@ def to_public_report(report: dict[str, Any]) -> dict[str, Any]:
 def _can_view_private(report: dict[str, Any], user: dict[str, Any] | None) -> bool:
     if not user:
         return False
-    if report["reporterUid"] == user["uid"]:
-        return True
-    role = user.get("role")
-    if role == "platform_admin":
-        return True
-    if role == "org_admin" and report.get("organisationId") in user.get("organisationIds", []):
-        return True
-    return False
+    return report["reporterUid"] == user["uid"]
 
 
 async def _create_report_record(
@@ -202,15 +195,9 @@ def list_public_reports(
     locationType: LocationType | None = Query(default=None),
     search: str | None = Query(default=None),
     mine: bool = Query(default=False),
-    current_user: dict[str, Any] | None = Depends(get_optional_user),
+    current_user: dict[str, Any] = Depends(get_optional_user),
 ) -> list[dict[str, Any]]:
     """Browse and filter public-safe reports. Never exposes private details."""
-    if mine and not current_user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Sign in to view your personal reports.",
-        )
-
     reports = get_store().list_reports()
     filtered: list[dict[str, Any]] = []
     search_lower = search.strip().lower() if search else None
@@ -261,33 +248,13 @@ def update_report_status(
     payload: ReportStatusUpdate,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
-    """Update a report's status with ownership and role checks."""
-    report = get_store().get_report(report_id)
+    """Update a report's status directly in open-access mode."""
+    store = get_store()
+    report = store.get_report(report_id)
     if not report:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
 
-    role = current_user.get("role")
-    is_owner = report["reporterUid"] == current_user["uid"]
-    is_platform_admin = role == "platform_admin"
-    is_org_admin = role == "org_admin" and report.get("organisationId") in current_user.get(
-        "organisationIds", []
-    )
-
-    if not (is_owner or is_platform_admin or is_org_admin):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not authorised to update this report.",
-        )
-
-    if is_owner and not (is_platform_admin or is_org_admin):
-        allowed_owner_statuses = {"active", "returned", "closed"}
-        if payload.status not in allowed_owner_statuses:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Only authorised administrators can set review or approval statuses.",
-            )
-
-    updated = get_store().update_report_status(report_id, payload.status)
+    updated = store.update_report_status(report_id, payload.status)
     return {
         **updated,
         "hasPrivateVerificationDetails": bool(updated.get("privateDetails")),

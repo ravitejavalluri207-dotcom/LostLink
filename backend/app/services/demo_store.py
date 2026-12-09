@@ -15,6 +15,8 @@ def _default_db_path() -> Path:
     custom = os.getenv("LOSTLINK_DEMO_DB_PATH")
     if custom:
         return Path(custom)
+    if os.getenv("VERCEL"):
+        return Path("/tmp/lostlink_demo_db.json")
     return Path(__file__).resolve().parents[2] / "data" / "demo_db.json"
 
 

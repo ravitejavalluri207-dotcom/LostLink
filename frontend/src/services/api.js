@@ -1,37 +1,28 @@
 import axios from 'axios';
-import { firebaseAuth, isFirebaseConfigured } from './firebase';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-const TOKEN_STORAGE_KEY = 'lostlink_auth_token';
+const configuredUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const isLocalhostUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configuredUrl);
+const API_BASE_URL = import.meta.env.PROD && isLocalhostUrl ? '' : configuredUrl;
+const CLIENT_ID_KEY = 'lostlink_client_id';
+
+function getOrCreateClientId() {
+  let id = localStorage.getItem(CLIENT_ID_KEY);
+  if (!id) {
+    id = `guest_${Math.random().toString(36).slice(2, 12)}`;
+    localStorage.setItem(CLIENT_ID_KEY, id);
+  }
+  return id;
+}
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
 });
 
-apiClient.interceptors.request.use(async (config) => {
-  let token = localStorage.getItem(TOKEN_STORAGE_KEY);
-  if (isFirebaseConfigured && firebaseAuth?.currentUser) {
-    token = await firebaseAuth.currentUser.getIdToken();
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  }
-  if (token && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+apiClient.interceptors.request.use((config) => {
+  config.headers['X-LostLink-Client'] = getOrCreateClientId();
   return config;
 });
-
-export function getStoredToken() {
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
-}
-
-export function setStoredToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-  }
-}
 
 export function resolveImageUrl(path) {
   if (!path) return null;

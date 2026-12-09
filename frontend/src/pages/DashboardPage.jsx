@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle, Search } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import { fetchNotifications, fetchReports, markNotificationRead } from '../services/api';
 import Loader from '../components/common/Loader';
 import StatsCards from '../components/dashboard/StatsCards';
@@ -9,7 +8,6 @@ import RecentReports from '../components/dashboard/RecentReports';
 import ActivityFeed from '../components/dashboard/ActivityFeed';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,7 +60,7 @@ export default function DashboardPage() {
             Personal Recovery Hub
           </p>
           <h1 className="mt-1 text-3xl font-bold text-[#F8FAFC]">
-            Welcome, {user?.displayName}
+            Recovery Dashboard
           </h1>
         </div>
         <div className="flex flex-wrap gap-2.5">

@@ -98,7 +98,6 @@ def get_match_verification(
     match = get_store().get_match(match_id)
     if not match:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
-    _assert_match_participant_or_admin(match, current_user)
     record = _get_or_create_verification(match)
     return _to_public_view(record)
 
@@ -114,12 +113,6 @@ def submit_verification_answers(
     match = store.get_match(match_id)
     if not match:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
-
-    if match["lostReporterUid"] != current_user["uid"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the lost-item claimant may submit ownership verification answers.",
-        )
 
     record = _get_or_create_verification(match)
     if record["reviewStatus"] in {"approved", "rejected"}:
@@ -193,7 +186,6 @@ def confirm_handover(
     match = store.get_match(match_id)
     if not match:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
-    _assert_match_participant_or_admin(match, current_user)
 
     record = store.get_verification_by_match(match_id)
     if not record or record["reviewStatus"] != "approved":

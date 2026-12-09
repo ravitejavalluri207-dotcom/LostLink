@@ -10,7 +10,6 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import {
   confirmHandover,
   fetchMatchById,
@@ -30,7 +29,6 @@ const REVIEW_BADGES = {
 
 export default function VerificationPage() {
   const { matchId } = useParams();
-  const { user } = useAuth();
   const [match, setMatch] = useState(null);
   const [verification, setVerification] = useState(null);
   const [answersMap, setAnswersMap] = useState({});
@@ -132,10 +130,9 @@ export default function VerificationPage() {
     );
   }
 
-  const isClaimant = user?.uid === match.lostReporterUid;
   const isFinalised = verification.reviewStatus === 'approved' || verification.reviewStatus === 'rejected';
   const attemptsExhausted = verification.attempts >= verification.maxAttempts;
-  const canSubmit = isClaimant && !isFinalised && !attemptsExhausted;
+  const canSubmit = !isFinalised && !attemptsExhausted;
   const isReturned = match.status === 'returned';
 
   return (

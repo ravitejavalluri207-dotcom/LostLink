@@ -12,6 +12,7 @@ from typing import Any
 
 from app.config import settings
 from app.services.demo_store import DemoStore, demo_store
+from app.services.firebase_admin_helper import get_firebase_admin_app
 
 
 class FirestoreStore:
@@ -23,12 +24,9 @@ class FirestoreStore:
     def _client(self):
         if self._db is not None:
             return self._db
-        import firebase_admin
-        from firebase_admin import credentials, firestore
+        from firebase_admin import firestore
 
-        if not firebase_admin._apps:
-            cred = credentials.Certificate(settings.firebase_service_account_path)
-            firebase_admin.initialize_app(cred, {"projectId": settings.firebase_project_id})
+        get_firebase_admin_app()
         self._db = firestore.client()
         return self._db
 

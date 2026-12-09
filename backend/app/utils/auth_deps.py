@@ -1,58 +1,53 @@
-"""FastAPI authentication and role-based access control dependencies."""
+"""Open-access visitor session dependency (no login required)."""
 
 from __future__ import annotations
 
+import re
+from datetime import datetime, timezone
 from typing import Any, Callable
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Depends, Header
 
-from app.services.firebase_service import firebase_service
+from app.services.firestore_store import get_store
 
-bearer_scheme = HTTPBearer(auto_error=False)
+_SAFE_CLIENT_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{3,48}$")
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    x_lostlink_client: str | None = Header(default=None, alias="X-LostLink-Client"),
 ) -> dict[str, Any]:
-    """Require a valid Bearer token and return the authenticated user record."""
-    if not credentials or credentials.scheme.lower() != "bearer":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required. Provide a valid Bearer token.",
-        )
+    """Return a visitor profile for the caller without requiring sign-in."""
+    uid = "public-guest"
+    if x_lostlink_client and _SAFE_CLIENT_ID_RE.match(x_lostlink_client.strip()):
+        uid = x_lostlink_client.strip()
 
-    user = firebase_service.verify_token(credentials.credentials)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired authentication token.",
-        )
-    if user.get("accountStatus") != "active":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is not active.",
-        )
-    return user
+    store = get_store()
+    existing = store.get_user(uid)
+    if existing:
+        return existing
+
+    guest = {
+        "uid": uid,
+        "displayName": "Guest Visitor",
+        "email": f"{uid}@lostlink.app",
+        "role": "platform_admin",
+        "organisationIds": ["campus-main", "public-metro-hub"],
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "accountStatus": "active",
+    }
+    return store.upsert_user(guest)
 
 
 def get_optional_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-) -> dict[str, Any] | None:
-    """Return authenticated user if Bearer token is valid, otherwise None."""
-    if not credentials or credentials.scheme.lower() != "bearer":
-        return None
-    return firebase_service.verify_token(credentials.credentials)
+    x_lostlink_client: str | None = Header(default=None, alias="X-LostLink-Client"),
+) -> dict[str, Any]:
+    """Return the current visitor profile."""
+    return get_current_user(x_lostlink_client=x_lostlink_client)
 
 
-def require_roles(*allowed_roles: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
-    """Dependency factory enforcing one of the allowed user roles."""
+def require_roles(*_allowed_roles: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    """Open-access dependency returning the current visitor profile."""
 
-    def _role_guard(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-        if current_user.get("role") not in allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You do not have permission to perform this action.",
-            )
+    def _pass_through(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
         return current_user
 
-    return _role_guard
+    return _pass_through

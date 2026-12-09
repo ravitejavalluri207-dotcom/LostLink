@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from pathlib import Path
 from fastapi import HTTPException, UploadFile, status
@@ -10,7 +11,15 @@ from app.config import settings
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
-UPLOADS_DIR = Path(__file__).resolve().parents[2] / "uploads"
+
+
+def _default_uploads_dir() -> Path:
+    if os.getenv("VERCEL"):
+        return Path("/tmp/lostlink_uploads")
+    return Path(__file__).resolve().parents[2] / "uploads"
+
+
+UPLOADS_DIR = _default_uploads_dir()
 
 
 async def save_report_image(file: UploadFile) -> str:

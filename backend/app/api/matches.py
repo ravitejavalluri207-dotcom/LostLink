@@ -44,13 +44,11 @@ def list_matches(
     reportId: str | None = Query(default=None),
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> list[dict[str, Any]]:
-    """List ranked candidate matches visible to the current user (or org/platform admin)."""
+    """List ranked candidate matches across active reports."""
     matches = get_store().list_matches()
     visible: list[dict[str, Any]] = []
 
     for match in matches:
-        if not _can_access_match(match, current_user):
-            continue
         if reportId and match["lostReportId"] != reportId and match["foundReportId"] != reportId:
             continue
         enriched = _enrich_match(match)
@@ -75,21 +73,9 @@ def run_matching(
         rep = store.get_report(payload.reportId)
         if not rep:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
-        role = current_user.get("role")
-        is_admin = role == "platform_admin" or (
-            role == "org_admin" and rep.get("organisationId") in current_user.get("organisationIds", [])
-        )
-        if rep["reporterUid"] != current_user["uid"] and not is_admin:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorised for this report.")
         target_reports = [rep]
     else:
-        role = current_user.get("role")
-        if role in {"org_admin", "platform_admin"}:
-            target_reports = [r for r in all_reports if r["status"] == "active"]
-        else:
-            target_reports = [
-                r for r in all_reports if r["reporterUid"] == current_user["uid"] and r["status"] == "active"
-            ]
+        target_reports = [r for r in all_reports if r["status"] == "active"]
 
     seen_ids: set[str] = set()
     results: list[dict[str, Any]] = []
@@ -111,15 +97,10 @@ def get_match_detail(
     match_id: str,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
-    """Return full explainable match details for an authorised participant or admin."""
+    """Return full explainable match details."""
     match = get_store().get_match(match_id)
     if not match:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
-    if not _can_access_match(match, current_user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not authorised to inspect this match.",
-        )
     enriched = _enrich_match(match)
     if not enriched:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Related reports not found.")

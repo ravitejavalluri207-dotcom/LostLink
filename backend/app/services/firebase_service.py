@@ -13,6 +13,7 @@ from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 
 from app.config import settings
+from app.services.firebase_admin_helper import get_firebase_admin_app
 from app.services.firestore_store import get_store
 
 _DEMO_TOKEN_SECRET = os.getenv("LOSTLINK_DEMO_SECRET", "lostlink-local-demo-signing-key")
@@ -53,14 +54,9 @@ class FirebaseService:
     def _decode_firebase_token(self, token: str) -> dict[str, Any] | None:
         try:
             if settings.service_status["firestore"]:
-                import firebase_admin
-                from firebase_admin import auth as fb_auth, credentials
+                from firebase_admin import auth as fb_auth
 
-                if not firebase_admin._apps:
-                    cred = credentials.Certificate(settings.firebase_service_account_path)
-                    firebase_admin.initialize_app(
-                        cred, {"projectId": settings.firebase_project_id}
-                    )
+                get_firebase_admin_app()
                 return fb_auth.verify_id_token(token)
 
             decoded = google_id_token.verify_firebase_token(
